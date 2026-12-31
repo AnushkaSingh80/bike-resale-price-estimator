@@ -148,7 +148,9 @@ Royal Enfield Classic 350 Halcyon (assumed base price `₹2,05,000`), `2022`, `2
 - **Dealer Selling Price (`+8%`, nearest ₹100):** `₹1,44,700`
 - **Dealer Spread:** `₹26,800`
 
-*(Both the unit tests and this example pass `referenceYear = 2026` explicitly so results remain deterministic.)*
+*(Both the unit tests and this example pass `referenceYear = 2026` explicitly so results remain deterministic. The live app uses the current `Asia/Kolkata` calendar year at request time, so starting **1 January 2027** the same input produces a lower valuation because `bike_age` becomes `5` years (`-45%`) and `expectedKm` becomes `40,000 km` (`60%` ratio, still `+2%`)):*
+
+- **2027 result (computed with `referenceYear = 2027`):** `₹2,05,000 - ₹92,250 + ₹2,255 + ₹3,450 + ₹2,369 =` **FMV `₹1,20,824`**, **Dealer Buying `₹1,06,300`** (`-12%`, nearest ₹100), **Dealer Selling `₹1,30,500`** (`+8%`, nearest ₹100), spread `₹24,200`.
 
 ---
 
@@ -164,3 +166,4 @@ Royal Enfield Classic 350 Halcyon (assumed base price `₹2,05,000`), `2022`, `2
 - **Sequential multiplicative vs. additive:** Chosen so stacked penalties cannot produce negative values and later factors scale the bike's remaining value (trade-off: fixed-cost items like insurance scale proportionally rather than as a flat rupee amount).
 - **Demo auth is not production security:** Environment-configured demo credentials with an HMAC-signed cookie satisfy the deliverable requirement without a database, but are not suitable for real user accounts, password resets, or multi-tenant security.
 - **Omitted factors:** City/RTO demand, colour, aftermarket accessories, and seasonality are omitted in v1 to keep the model small and transparent.
+- **Remaining `zod` audit advisory:** `npm audit --omit=dev` flags `zod <4.6.6` (high, memory exhaustion on oversized constrained collections); it was not upgraded because the fix requires a breaking major jump from v3 to v4 and our flat scalar schemas do not use constrained collections.

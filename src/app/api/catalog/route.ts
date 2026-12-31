@@ -1,11 +1,22 @@
 import { NextResponse } from "next/server";
-import { getSessionUser } from "@/lib/auth";
+import { SessionConfigError, getSessionUser } from "@/lib/auth";
 import { ASSUMPTION_NOTE, getGroupedCatalog } from "@/lib/pricing/catalog";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const user = await getSessionUser();
+  let user;
+  try {
+    user = await getSessionUser();
+  } catch (err) {
+    if (err instanceof SessionConfigError) {
+      return NextResponse.json(
+        { error: { code: "CONFIG_ERROR", message: err.message } },
+        { status: 500 },
+      );
+    }
+    throw err;
+  }
   if (!user) {
     return NextResponse.json(
       {

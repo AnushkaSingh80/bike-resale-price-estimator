@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSessionUser } from "@/lib/auth";
+import { SessionConfigError, getSessionUser } from "@/lib/auth";
 import { findBikeVariant } from "@/lib/pricing/catalog";
 import { estimateBikePrice } from "@/lib/pricing/engine";
 import { getCurrentKolkataYear } from "@/lib/time";
@@ -8,7 +8,18 @@ import { createEstimateRequestSchema, extractFieldErrors } from "@/lib/validatio
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
-  const user = await getSessionUser();
+  let user;
+  try {
+    user = await getSessionUser();
+  } catch (err) {
+    if (err instanceof SessionConfigError) {
+      return NextResponse.json(
+        { error: { code: "CONFIG_ERROR", message: err.message } },
+        { status: 500 },
+      );
+    }
+    throw err;
+  }
   if (!user) {
     return NextResponse.json(
       {

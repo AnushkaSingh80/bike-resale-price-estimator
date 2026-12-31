@@ -23,9 +23,22 @@ function getDemoCredentials(): { email: string; password: string } {
   };
 }
 
-function getSessionSecret(): string {
-  // Set SESSION_SECRET in Vercel project settings; fallback is for local demo convenience only.
-  return process.env.SESSION_SECRET || "local-demo-only-insecure-session-secret";
+export class SessionConfigError extends Error {
+  constructor(message = "Server misconfigured: SESSION_SECRET must be set in production.") {
+    super(message);
+    this.name = "SessionConfigError";
+  }
+}
+
+export function getSessionSecret(): string {
+  const secret = process.env.SESSION_SECRET?.trim();
+  if (secret) return secret;
+
+  if (process.env.NODE_ENV === "production") {
+    throw new SessionConfigError();
+  }
+
+  return "local-demo-only-insecure-session-secret";
 }
 
 function safeEqual(a: string, b: string): boolean {
@@ -89,6 +102,8 @@ export function verifySessionToken(token: string | undefined): SessionUser | nul
 }
 
 export async function getSessionUser(): Promise<SessionUser | null> {
+  // Fail session checks in production when SESSION_SECRET is unset, even without a cookie.
+  getSessionSecret();
   const store = await cookies();
   return verifySessionToken(store.get(SESSION_COOKIE_NAME)?.value);
 }

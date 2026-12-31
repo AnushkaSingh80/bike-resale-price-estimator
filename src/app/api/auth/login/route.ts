@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   SESSION_COOKIE_NAME,
+  SessionConfigError,
   createSessionToken,
   getSessionCookieOptions,
+  getSessionSecret,
   verifyDemoCredentials,
 } from "@/lib/auth";
 import { extractFieldErrors, loginSchema } from "@/lib/validation";
@@ -10,6 +12,18 @@ import { extractFieldErrors, loginSchema } from "@/lib/validation";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
+  try {
+    getSessionSecret();
+  } catch (err) {
+    if (err instanceof SessionConfigError) {
+      return NextResponse.json(
+        { error: { code: "CONFIG_ERROR", message: err.message } },
+        { status: 500 },
+      );
+    }
+    throw err;
+  }
+
   let body: unknown;
   try {
     body = await request.json();
