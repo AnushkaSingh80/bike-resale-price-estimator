@@ -56,24 +56,36 @@ describe("estimateBikePrice (referenceYear = 2026)", () => {
     expect(result.warnings).toEqual([]);
   });
 
-  it("handles age 0 bikes without granting a low-KM bonus", () => {
-    const result = estimateBikePrice(
-      {
-        ...baseInput,
-        registrationYear: 2026,
-        kmDriven: 0,
-        serviceHistory: "local",
-        insuranceStatus: "third_party",
-      },
-      100000,
-      { referenceYear: REF_YEAR },
+  it("handles age 0 bikes without granting any low-KM bonus", () => {
+    const kms = [0, 1000, 1800, 2399, 2400, 3600, 4200, 5400, 7500];
+    const results = kms.map((kmDriven) =>
+      estimateBikePrice(
+        {
+          ...baseInput,
+          registrationYear: 2026,
+          kmDriven,
+          serviceHistory: "local",
+          insuranceStatus: "third_party",
+        },
+        100000,
+        { referenceYear: REF_YEAR },
+      ),
     );
 
-    const age = result.adjustments.find((a) => a.id === "bike_age");
-    const km = result.adjustments.find((a) => a.id === "km_driven");
-    expect(age?.percent).toBe(-10);
-    expect(km?.percent).toBe(0);
-    expect(result.derivedMetrics.expectedKm).toBe(3000);
+    expect(results[0].derivedMetrics.expectedKm).toBe(3000);
+    expect(results[0].adjustments.find((a) => a.id === "bike_age")?.percent).toBe(-10);
+    // All ratios < 0.8 (0, 1000, 1800, 2399) must get 0%
+    for (const r of results.slice(0, 4)) {
+      expect(r.adjustments.find((a) => a.id === "km_driven")?.percent).toBe(0);
+    }
+    // Price must never increase as KM increases at age 0
+    for (let i = 1; i < results.length; i++) {
+      expect(results[i].pricing.fairMarketValue).toBeLessThanOrEqual(
+        results[i - 1].pricing.fairMarketValue,
+      );
+    }
+    // High-usage penalty still applies
+    expect(results.at(-1)?.adjustments.find((a) => a.id === "km_driven")?.percent).toBe(-15);
   });
 
   it("caps age depreciation at -82% for bikes older than 15 years and warns", () => {

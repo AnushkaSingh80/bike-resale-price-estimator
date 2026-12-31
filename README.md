@@ -2,6 +2,10 @@
 
 An explainable, rule-based used two-wheeler price estimator built with Next.js, TypeScript, and Tailwind CSS. No database or ML model is used.
 
+- **Live URL:** https://bike-resale-price-estimator.vercel.app/login
+- **Demo Email:** `demo@bikeestimator.app`
+- **Demo Password:** `DemoPass123!`
+
 ## Setup & Run
 
 ```bash
@@ -109,8 +113,8 @@ Invariant: `basePrice + sum(adjustments.rupeeImpact) === fairMarketValue`.
    - `11–15`: `-2.5%` per extra year past 10 (`12`: `-72%`, `15`: `-79.5%`)
    - `> 15`: capped at `-82%` (with warning)
 2. **KM Driven vs. Expected Usage** (`expectedKm = age === 0 ? 3000 : age × 8000`):
-   - `< 50%`: `+4%` (disabled at `age === 0`, giving `0%`)
-   - `50%` to `< 80%`: `+2%` | `80%–120%`: `0%`
+   - `< 50%`: `+4%` | `50%` to `< 80%`: `+2%` *(both low-usage bonuses are disabled at `age === 0`, giving `0%`)*
+   - `80%–120%`: `0%`
    - `> 120%–160%`: `-5%` | `> 160%–220%`: `-10%` | `> 220%`: `-15%` (cap)
 3. **Number of Owners** (`1–10`):
    - `1`: `0%` | `2`: `-6%` | `3`: `-12%` | `4+`: `-18%`

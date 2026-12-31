@@ -96,6 +96,14 @@ function getKmAdjustment(
   }
 
   if (kmRatio < 0.8) {
+    if (age === 0) {
+      return {
+        percent: 0,
+        expectedKm,
+        kmRatio,
+        reason: `${kmDriven.toLocaleString("en-IN")} km on a current-year bike — no low-KM bonus applied at age 0.`,
+      };
+    }
     return {
       percent: 2,
       expectedKm,
