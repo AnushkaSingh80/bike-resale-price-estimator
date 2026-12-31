@@ -27,7 +27,7 @@ export function BreakdownTable({ result }: BreakdownTableProps) {
   let running = pricing.basePrice;
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="border-b border-slate-100 px-6 py-4">
         <h3 className="text-base font-semibold text-slate-900">
           Price Breakdown
@@ -38,7 +38,7 @@ export function BreakdownTable({ result }: BreakdownTableProps) {
         </p>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="w-full overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="bg-slate-50 text-xs font-medium uppercase tracking-wide text-slate-500">
             <tr>

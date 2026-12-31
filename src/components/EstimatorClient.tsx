@@ -204,7 +204,7 @@ export function EstimatorClient({
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="h-fit space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5"
+            className="h-fit min-w-0 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5"
           >
             <div>
               <h2 className="text-base font-semibold text-slate-900">
@@ -302,9 +302,14 @@ export function EstimatorClient({
                   step={1}
                   min={MIN_REGISTRATION_YEAR}
                   max={referenceYear}
+                  aria-invalid={Boolean(fieldErrors.registrationYear)}
                   value={registrationYear}
                   onChange={(e) => setRegistrationYear(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                  className={`w-full rounded-lg border bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 ${
+                    fieldErrors.registrationYear
+                      ? "border-rose-400 focus:border-rose-500 focus:ring-rose-200"
+                      : "border-slate-300 focus:border-indigo-500 focus:ring-indigo-200"
+                  }`}
                 />
                 {fieldErrors.registrationYear && (
                   <p className="mt-1 text-xs text-rose-600">
@@ -326,9 +331,14 @@ export function EstimatorClient({
                   step={1}
                   min={0}
                   max={MAX_KM_DRIVEN}
+                  aria-invalid={Boolean(fieldErrors.kmDriven)}
                   value={kmDriven}
                   onChange={(e) => setKmDriven(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                  className={`w-full rounded-lg border bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 ${
+                    fieldErrors.kmDriven
+                      ? "border-rose-400 focus:border-rose-500 focus:ring-rose-200"
+                      : "border-slate-300 focus:border-indigo-500 focus:ring-indigo-200"
+                  }`}
                 />
                 {fieldErrors.kmDriven && (
                   <p className="mt-1 text-xs text-rose-600">
@@ -350,9 +360,14 @@ export function EstimatorClient({
                   step={1}
                   min={MIN_OWNERS}
                   max={MAX_OWNERS}
+                  aria-invalid={Boolean(fieldErrors.owners)}
                   value={owners}
                   onChange={(e) => setOwners(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                  className={`w-full rounded-lg border bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 ${
+                    fieldErrors.owners
+                      ? "border-rose-400 focus:border-rose-500 focus:ring-rose-200"
+                      : "border-slate-300 focus:border-indigo-500 focus:ring-indigo-200"
+                  }`}
                 />
                 {fieldErrors.owners && (
                   <p className="mt-1 text-xs text-rose-600">
@@ -472,7 +487,7 @@ export function EstimatorClient({
             </button>
           </form>
 
-          <div className="space-y-6 lg:col-span-7">
+          <div className="min-w-0 space-y-6 lg:col-span-7">
             {result ? (
               <>
                 <PriceSummary result={result} />
